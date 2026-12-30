@@ -13,6 +13,7 @@ This is a small Node.js and Express app for giving people temporary access to on
 - `package.json` declares the Express dependency and the `npm start` command.
 - `data.json` is created by the server and stores invite tokens and their state. It is not present until the app runs.
 - `render.yaml` describes the Render Free web service.
+- `/admin` is a password-protected page for monitoring invite usage.
 
 ## Starting the app
 
@@ -71,6 +72,8 @@ All `/t/:token` routes pass through invite validation and expiry checks. Respons
 | `INVITES` | Number of accounts | Target number of invite tokens in `data.json`. |
 | `DATA_DIR` | Project folder | Directory where the app stores `data.json`; set this to the persistent disk mount on Render. |
 | `ACCOUNTS_CSV` | Contents of `accounts.csv` | Optional CSV text used instead of reading the local file. Use this as a private environment variable when deploying without credentials in Git. |
+| `ADMIN_USER` | `admin` | Username for the monitoring page's HTTP Basic sign-in. |
+| `ADMIN_PASSWORD` | None | Required password for `/admin`. Set a strong private value in the host's environment settings. |
 | `RENDER_EXTERNAL_URL` | None | Set automatically by Render and used as the base URL for printed invite links. |
 
 ## Notes for operators
@@ -97,9 +100,10 @@ The `render.yaml` Blueprint creates a Node web service on Render's Free plan and
 
 1. Put the project in a **private** GitHub repository. `.gitignore` excludes `accounts.csv`, `data.json`, and local environment files so credentials and invite state are not committed.
 2. In Render, choose **New > Blueprint** and connect the repository. Render reads `render.yaml` to create the Free web service.
-3. In the service's Environment settings, add `ACCOUNTS_CSV` with the full CSV content, including the `name,password` header and all account rows. Keep this value private.
+3. In the service's Environment settings, add `ACCOUNTS_CSV` with the full CSV content, including the `name,password` header and all account rows, and set a strong `ADMIN_PASSWORD`. Keep both values private. `ADMIN_USER` defaults to `admin`, or set it to another username.
 4. Deploy, then open the service's `onrender.com` URL. `RENDER_EXTERNAL_URL` supplies the public URL when invite links are printed in the service logs.
 5. Copy a printed `/t/<token>` URL and test starting, choosing an account, and refreshing before distributing the links.
+6. Visit `/admin` on the service URL and sign in with `ADMIN_USER` (or `admin`) and `ADMIN_PASSWORD` to see which links are unused, started, assigned, or expired. The page shows the account name but never its password.
 
 ### Free plan limitation
 
