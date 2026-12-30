@@ -33,7 +33,7 @@ app.use('/assets', express.static(path.join(ROOT, 'public')));
 
 app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
 
-app.use('/t/:token', (req, res, next) => {
+app.use(['/t/:token', '/api/t/:token'], (req, res, next) => {
   const inv = Object.hasOwn(db, req.params.token) && db[req.params.token];
   if (!inv) return res.status(404).sendFile(path.join(ROOT, 'public', 'unavailable.html'));
   if (inv.start && Date.now() - inv.start >= LIMIT)
@@ -42,7 +42,9 @@ app.use('/t/:token', (req, res, next) => {
   next();
 });
 
-app.get('/t/:token', (req, res) => {
+app.get('/t/:token', (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
+
+app.get('/api/t/:token', (req, res) => {
   const { inv } = req;
   const taken = new Set(Object.values(db).map(value => value.account).filter(Boolean));
   const mine = accounts.find(account => account.name === inv.account);

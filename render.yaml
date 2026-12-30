@@ -2,16 +2,12 @@ services:
   - type: web
     name: timed-access
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
-    disk:
-      name: timed-access-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: DATA_DIR
-        value: /var/data
       - key: INVITES
         value: "8"
+      - key: ACCOUNTS_CSV
+        sync: false

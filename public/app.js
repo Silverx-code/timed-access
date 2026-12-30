@@ -32,7 +32,7 @@ async function copyValue(value, button) {
 
 async function loadInvite() {
   try {
-    const response = await fetch(location.pathname, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const response = await fetch(`/api${location.pathname}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
     if (!response.ok) {
       render(`<div class="error-card"><div class="error-icon">!</div><div class="eyebrow">INVITE UNAVAILABLE</div><h1>${response.status === 403 ? 'Your time is up.' : 'This link is invalid.'}</h1><p>${response.status === 403 ? 'This invite has expired and can no longer be used.' : 'Check that you opened the complete invite link.'}</p></div>`);
       return;

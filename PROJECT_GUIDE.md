@@ -12,7 +12,7 @@ This is a small Node.js and Express app for giving people temporary access to on
 - `accounts.csv` contains the available account names and passwords. Its first row is a header: `name,password`.
 - `package.json` declares the Express dependency and the `npm start` command.
 - `data.json` is created by the server and stores invite tokens and their state. It is not present until the app runs.
-- `render.yaml` describes the Render web service and its persistent disk.
+- `render.yaml` describes the Render Free web service.
 
 ## Starting the app
 
@@ -55,7 +55,8 @@ The default port is `3000`. Set `PORT` to use another port. `BASE_URL` controls 
 | Method | Route | Purpose |
 | --- | --- | --- |
 | `GET` | `/` | Show a landing page that tells visitors to use their personal invite link. |
-| `GET` | `/t/:token` | Return the invite state as JSON for the frontend. |
+| `GET` | `/t/:token` | Serve the invite frontend. |
+| `GET` | `/api/t/:token` | Return invite state as JSON for the frontend. |
 | `POST` | `/t/:token/start` | Start the 20-minute timer once. |
 | `POST` | `/t/:token/pick` | Attempt to reserve an available account for the invite. |
 
@@ -92,14 +93,16 @@ The starter page at `/` is informational. People should open their specific `/t/
 
 ## Deploying to Render
 
-The `render.yaml` Blueprint creates a Node web service, installs dependencies, starts `npm start`, and attaches a 1 GB persistent disk at `/var/data`. The Starter service plan is required because Render persistent disks are not available on Free web services.
+The `render.yaml` Blueprint creates a Node web service on Render's Free plan and prompts for the private `ACCOUNTS_CSV` value.
 
 1. Put the project in a **private** GitHub repository. `.gitignore` excludes `accounts.csv`, `data.json`, and local environment files so credentials and invite state are not committed.
-2. In Render, choose **New > Blueprint** and connect the repository. Render reads `render.yaml` to create the service and disk.
+2. In Render, choose **New > Blueprint** and connect the repository. Render reads `render.yaml` to create the Free web service.
 3. In the service's Environment settings, add `ACCOUNTS_CSV` with the full CSV content, including the `name,password` header and all account rows. Keep this value private.
 4. Deploy, then open the service's `onrender.com` URL. `RENDER_EXTERNAL_URL` supplies the public URL when invite links are printed in the service logs.
-5. Copy a printed `/t/<token>` URL and test starting, choosing an account, refreshing, and expiry before distributing the links.
+5. Copy a printed `/t/<token>` URL and test starting, choosing an account, and refreshing before distributing the links.
 
-Because invite state is on a persistent disk, it survives restarts and deploys. Keep this as a single-instance service; the JSON-file store does not coordinate concurrent writes across multiple instances.
+### Free plan limitation
+
+The Free plan has no persistent disk. `data.json`, including the generated invite tokens, timer start times, and account reservations, is lost whenever Render restarts, redeploys, or spins down the service. Render spins down Free web services after 15 minutes without inbound traffic, then takes about a minute to wake them. A restart can therefore invalidate already-shared invite links and erase account reservations. Use this setup only for a brief demonstration or one-time trial where losing state is acceptable. Render's Free plan also includes 750 instance hours per workspace per calendar month. See [Render's Free service limits](https://render.com/docs/free).
 
 The current design is intended for a small single-process deployment. Before using it for valuable or sensitive accounts, consider adding an admin-only way to rotate invite links, a durable database, request throttling, and a deployment platform that supports HTTPS.
