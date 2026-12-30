@@ -8,7 +8,7 @@ services:
     healthCheckPath: /
     envVars:
       - key: INVITES
-        value: "8"
+        value: "17"
       - key: ACCOUNTS_CSV
         sync: false
       - key: ADMIN_PASSWORD
